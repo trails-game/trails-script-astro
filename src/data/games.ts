@@ -271,11 +271,12 @@ interface NavItem {
 	items?: NavItem[];
 }
 
+/** Counts chapter pages in a sidebar tree. Synopsis pages (slugs ending in /summary) are not chapters. */
 export function countItems(items: NavItem[]): number {
 	let total = 0;
 	for (const item of items) {
 		if (item.slug) {
-			total += 1;
+			if (!item.slug.endsWith('/summary')) total += 1;
 		} else if (Array.isArray(item.items)) {
 			total += countItems(item.items);
 		}

@@ -181,6 +181,8 @@ const showScriptModeToggle = detectScriptContent(entry.body, entry.id);
 )}
 
 <script>
+	import { followMainFrameInert } from '../utils/follow-inert';
+
 	const PREFS_KEY = 'trails-reader-prefs';
 	interface ReaderPrefs {
 		font: 'sm' | 'md' | 'lg';
@@ -234,30 +236,45 @@ const showScriptModeToggle = detectScriptContent(entry.body, entry.id);
 		} catch {}
 	}
 
-	const prefs = loadPrefs();
+	let prefs = loadPrefs();
 	applyPrefs(prefs);
+
+	/** Re-reads storage first so changes made in other tabs are not overwritten with stale values. */
+	function updatePrefs(mutate: (p: ReaderPrefs) => void) {
+		prefs = loadPrefs();
+		mutate(prefs);
+		applyPrefs(prefs);
+		savePrefs(prefs);
+	}
+
+	window.addEventListener('storage', (e) => {
+		if (e.key === PREFS_KEY) {
+			prefs = loadPrefs();
+			applyPrefs(prefs);
+		}
+	});
 
 	document.querySelectorAll<HTMLButtonElement>('[data-reader-font-btn]').forEach((btn) => {
 		btn.addEventListener('click', () => {
 			const val = btn.dataset.readerFontBtn;
 			if (val === 'sm' || val === 'md' || val === 'lg') {
-				prefs.font = val;
-				applyPrefs(prefs);
-				savePrefs(prefs);
+				updatePrefs((p) => {
+					p.font = val;
+				});
 			}
 		});
 	});
 
 	document.querySelector('[data-reader-mode-toggle]')?.addEventListener('click', () => {
-		prefs.mode = prefs.mode === 'enhanced' ? 'raw' : 'enhanced';
-		applyPrefs(prefs);
-		savePrefs(prefs);
+		updatePrefs((p) => {
+			p.mode = p.mode === 'enhanced' ? 'raw' : 'enhanced';
+		});
 	});
 
 	document.querySelector('[data-reader-width-toggle]')?.addEventListener('click', () => {
-		prefs.width = prefs.width === 'wide' ? 'normal' : 'wide';
-		applyPrefs(prefs);
-		savePrefs(prefs);
+		updatePrefs((p) => {
+			p.width = p.width === 'wide' ? 'normal' : 'wide';
+		});
 	});
 
 	const helpBtn = document.querySelector<HTMLButtonElement>('[data-reader-help-btn]');
@@ -392,10 +409,24 @@ const showScriptModeToggle = detectScriptContent(entry.body, entry.id);
 
 		document.addEventListener('keydown', (e) => {
 			if (e.key === 'Escape' && !popover.hidden) {
+				// Only return focus if it was inside the popover; otherwise focusing the
+				// button would match :focus-visible and immediately reopen it.
+				const focusWasInside = popover.contains(document.activeElement);
 				pinned = false;
 				closePopover();
-				helpBtn.focus();
+				if (focusWasInside) helpBtn.focus();
 			}
+		});
+
+		// The layout toggle is hidden after load if the page turns out to have no script lines.
+		document.addEventListener('trails:script-mode-unavailable', () => {
+			pinned = false;
+			closePopover();
+		});
+
+		followMainFrameInert(popover, () => {
+			pinned = false;
+			closePopover();
 		});
 
 		window.addEventListener('scroll', positionPopover, { passive: true });
@@ -469,6 +500,12 @@ const showScriptModeToggle = detectScriptContent(entry.body, entry.id);
 			background: var(--archive-pill-bg);
 			color: var(--arc-accent, var(--sl-color-text-accent));
 			font-weight: 700;
+		}
+
+		/* Raw arc colours are too light on light backgrounds; darken them for text. */
+		:global(:root[data-theme='light']) .crumb-year-pill,
+		:global(:root[data-theme='light']) .chapter-breadcrumbs a:hover {
+			color: color-mix(in srgb, var(--arc-accent, var(--sl-color-text-accent)) 50%, #000);
 		}
 
 		h1 {

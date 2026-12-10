@@ -154,7 +154,7 @@ export default function remarkMkdocsCompat(options = {}) {
 
 		if (basePrefix) {
 			visit(tree, (node) => {
-				if (node.type === 'image' || node.type === 'link') {
+				if (node.type === 'image' || node.type === 'link' || node.type === 'definition') {
 					node.url = prefixRootPath(node.url, basePrefix);
 				} else if (node.type === 'html' && typeof node.value === 'string') {
 					node.value = node.value.replace(

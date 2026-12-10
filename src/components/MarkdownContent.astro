@@ -177,9 +177,25 @@ const isSummary = normPath === '/summary' || normPath.endsWith('/summary');
 	}
 
 	function syncScriptToolbar(container: HTMLElement) {
-		if (!container.querySelector('.has-script-lines')) {
-			document.querySelector<HTMLElement>('[data-reader-mode-group]')?.setAttribute('hidden', '');
+		if (container.querySelector('.has-script-lines')) return;
+		const group = document.querySelector<HTMLElement>('[data-reader-mode-group]');
+		if (group && !group.hidden) {
+			group.hidden = true;
+			// Lets PageTitle close its help popover if it is open.
+			document.dispatchEvent(new CustomEvent('trails:script-mode-unavailable'));
 		}
+	}
+
+	function getHashTarget(container: HTMLElement): HTMLElement | null {
+		if (!location.hash) return null;
+		let id = location.hash.slice(1);
+		try {
+			id = decodeURIComponent(id);
+		} catch {
+			// keep the raw fragment if it is not valid URI encoding
+		}
+		const el = document.getElementById(id);
+		return el && container.contains(el) ? el : null;
 	}
 
 	function enhanceScriptBody() {
@@ -187,12 +203,37 @@ const isSummary = normPath === '/summary' || normPath.endsWith('/summary');
 		if (!container || container.dataset.isSummary === '1') return;
 
 		const paragraphs = Array.from(container.querySelectorAll<HTMLParagraphElement>(':scope > p'));
-		const initialBatch = paragraphs.slice(0, 60);
+
+		// Enhancing turns some lines into padded blocks, which changes paragraph heights.
+		// When the page opens at a #fragment, enhance everything above the target up front
+		// and re-scroll once, since Safari does not correct the scroll position on its own.
+		const hashTarget = getHashTarget(container);
+		let aboveTarget = 0;
+		if (hashTarget) {
+			while (
+				aboveTarget < paragraphs.length &&
+				!paragraphs[aboveTarget].contains(hashTarget) &&
+				paragraphs[aboveTarget].compareDocumentPosition(hashTarget) & Node.DOCUMENT_POSITION_FOLLOWING
+			) {
+				aboveTarget++;
+			}
+		}
+
+		const syncCount = Math.max(60, aboveTarget);
+		const initialBatch = paragraphs.slice(0, syncCount);
 		for (const p of initialBatch) {
 			enhanceParagraph(p);
 		}
 
-		const remaining = paragraphs.slice(60);
+		if (hashTarget && aboveTarget > 0) {
+			const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+			// Back/forward navigation restores the reader's own scroll position; leave it alone.
+			if (nav?.type !== 'back_forward') {
+				requestAnimationFrame(() => hashTarget.scrollIntoView());
+			}
+		}
+
+		const remaining = paragraphs.slice(syncCount);
 		if (remaining.length === 0) {
 			syncScriptToolbar(container);
 			return;

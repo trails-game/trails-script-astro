@@ -189,7 +189,7 @@ const latestGameHref =
 									<article class="game-card">
 										<div class="game-card-top">
 											<span class="game-year">{game.year}</span>
-											<span class="game-chapters">收录 {count} 篇</span>
+											<span class="game-chapters">{count > 0 ? `收录 ${count} 篇` : '仅剧情简介'}</span>
 										</div>
 
 										<h4 class="game-title">
@@ -199,9 +199,9 @@ const latestGameHref =
 										<p class="game-tagline">{game.tagline}</p>
 
 										<div class="game-status-row">
-											<span class="status-chip is-done">
+											<span class:list={['status-chip', game.summaryDone ? 'is-done' : 'is-wip']}>
 												<span>作品简介</span>
-												<span>已完成 ✔️</span>
+												<span>{game.summaryDone ? '已完成 ✔️' : '制作中 ⭕'}</span>
 											</span>
 											<span class:list={['status-chip', game.scriptDone ? 'is-done' : 'is-wip']}>
 												<span>对话剧情</span>
@@ -700,7 +700,7 @@ const latestGameHref =
 
 	.game-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(18.5rem, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(18.5rem, 100%), 1fr));
 		gap: 1rem;
 	}
 
@@ -754,6 +754,13 @@ const latestGameHref =
 	.game-title a {
 		color: var(--sl-color-white);
 		text-decoration: none;
+	}
+
+	/* Raw arc colours are too light on light backgrounds; darken them for text. */
+	:global(:root[data-theme='light']) .arc-years,
+	:global(:root[data-theme='light']) .game-year,
+	:global(:root[data-theme='light']) .game-title a:hover {
+		color: color-mix(in srgb, var(--arc-accent) 50%, #000);
 	}
 
 	.game-title a:hover {

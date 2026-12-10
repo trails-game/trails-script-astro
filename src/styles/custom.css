@@ -105,12 +105,18 @@ header.header {
 	}
 }
 
-/* Hide empty PageTitle panel on splash homepage */
-.content-panel:has(> .sl-container:empty) {
+/*
+ * Hide the PageTitle panel on the homepage. PageTitle renders no markup there,
+ * but Astro still places its inline <script> inside the container, so it is
+ * not :empty. Scripts keep running while their container is display:none.
+ */
+.content-panel:has(> .sl-container:empty),
+.content-panel:has(> .sl-container > script:only-child) {
 	display: none;
 }
 
-.content-panel:has(> .sl-container:empty) + .content-panel {
+.content-panel:has(> .sl-container:empty) + .content-panel,
+.content-panel:has(> .sl-container > script:only-child) + .content-panel {
 	border-top: none;
 }
 

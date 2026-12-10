@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { unified } from '@astrojs/markdown-remark';
 import remarkMkdocsCompat from './src/plugins/remark-mkdocs-compat.mjs';
 import navigation from './src/data/navigation.json';
 
@@ -14,7 +15,9 @@ export default defineConfig({
 		defaultStrategy: 'hover',
 	},
 	markdown: {
-		remarkPlugins: [[remarkMkdocsCompat, { base }]],
+		processor: unified({
+			remarkPlugins: [[remarkMkdocsCompat, { base }]],
+		}),
 	},
 	integrations: [
 		starlight({
@@ -43,6 +46,7 @@ export default defineConfig({
 			credits: false,
 			pagefind: true,
 			customCss: ['./src/styles/custom.css'],
+			routeMiddleware: './src/starlightRouteData.ts',
 			head: [
 				{
 					tag: 'meta',

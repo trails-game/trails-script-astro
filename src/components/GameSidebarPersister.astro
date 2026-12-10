@@ -1,0 +1,87 @@
+---
+/*
+  Per-game variant of Starlight's `<SidebarPersister>`.
+
+  Starlight derives the persisted-state hash from the full site sidebar, so every
+  page shares one key. Our desktop sidebar only renders the current game's tree,
+  and Starlight restores group open/closed state by position, which made group 0
+  of one game (e.g. sora-3rd「星之门」) collapse group 0 of another (hajimari
+  「追忆石盘」), and carried the scroll position across games.
+
+  Hashing the rendered sublist plus a scope key gives each game its own state.
+  The markup and inline scripts below mirror Starlight's component so its bundled
+  save logic (which reads `data-hash` from this element) keeps working.
+*/
+import type { StarlightRouteData } from '@astrojs/starlight/route-data';
+
+interface Props {
+	sublist: StarlightRouteData['sidebar'];
+	scope: string;
+}
+
+const { sublist, scope } = Astro.props;
+
+function buildIdentity(entries: StarlightRouteData['sidebar']): string {
+	return entries
+		.map((entry) =>
+			entry.type === 'group' ? entry.label + buildIdentity(entry.entries) : entry.label + entry.href
+		)
+		.join('');
+}
+
+function hashString(input: string): string {
+	let hash = 0;
+	for (let i = 0; i < input.length; i++) {
+		hash = (hash << 5) - hash + input.charCodeAt(i);
+	}
+	return (hash >>> 0).toString(36).padStart(7, '0');
+}
+
+const hash = hashString(`${scope}::${buildIdentity(sublist)}`);
+---
+
+<sl-sidebar-state-persist data-hash={hash}>
+	<script is:inline aria-hidden="true">
+		(() => {
+			try {
+				if (!matchMedia('(min-width: 50em)').matches) return;
+				/** @type {HTMLElement | null} */
+				const target = document.querySelector('sl-sidebar-state-persist');
+				const state = JSON.parse(sessionStorage.getItem('sl-sidebar-state') || '0');
+				if (!target || !state || target.dataset.hash !== state.hash) return;
+				window._starlightScrollRestore = state.scroll;
+				customElements.define(
+					'sl-sidebar-restore',
+					class SidebarRestore extends HTMLElement {
+						connectedCallback() {
+							try {
+								const idx = parseInt(this.dataset.index || '');
+								const details = this.closest('details');
+								if (details && typeof state.open[idx] === 'boolean') details.open = state.open[idx];
+							} catch {}
+						}
+					}
+				);
+			} catch {}
+		})();
+	</script>
+
+	<slot />
+
+	<script is:inline aria-hidden="true">
+		(() => {
+			const scroller = document.getElementById('starlight__sidebar');
+			if (!window._starlightScrollRestore || !scroller) return;
+			scroller.scrollTop = window._starlightScrollRestore;
+			delete window._starlightScrollRestore;
+		})();
+	</script>
+</sl-sidebar-state-persist>
+
+<style>
+	@layer starlight.core {
+		sl-sidebar-state-persist {
+			display: contents;
+		}
+	}
+</style>

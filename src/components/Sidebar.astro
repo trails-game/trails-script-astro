@@ -1,7 +1,7 @@
 ---
 import MobileMenuFooter from 'virtual:starlight/components/MobileMenuFooter';
-import SidebarPersister from '@astrojs/starlight/components/SidebarPersister.astro';
 import SidebarSublist from '@astrojs/starlight/components/SidebarSublist.astro';
+import GameSidebarPersister from './GameSidebarPersister.astro';
 import navigation from '../data/navigation.json';
 import { CHAPTER_COUNTS, getGameByPathname } from '../data/games';
 import { stripBase, withBase } from '../utils/paths';
@@ -19,6 +19,9 @@ const desktopSublist =
 const mobileSublist = sidebar.map((entry, idx) =>
 	entry.type === 'group' ? { ...entry, collapsed: idx !== gameIdx } : entry
 );
+
+const persistScope = gameIdx !== -1 ? navigation.sections[gameIdx].prefix : 'site';
+const chapterCount = gameCtx ? (CHAPTER_COUNTS[gameCtx.game.prefix] ?? 0) : 0;
 ---
 
 <div class="sl-hidden md:sl-block">
@@ -34,13 +37,13 @@ const mobileSublist = sidebar.map((entry, idx) =>
 			<div class="sidebar-game-title">{gameCtx.game.title}</div>
 			<div class="sidebar-game-meta">
 				<span>{gameCtx.game.subtitle}</span>
-				<span class="sidebar-chapter-count">共 {CHAPTER_COUNTS[gameCtx.game.prefix] ?? 0} 篇</span>
+				<span class="sidebar-chapter-count">{chapterCount > 0 ? `共 ${chapterCount} 篇` : '仅剧情简介'}</span>
 			</div>
 		</div>
 	)}
-	<SidebarPersister>
+	<GameSidebarPersister sublist={desktopSublist} scope={persistScope}>
 		<SidebarSublist sublist={desktopSublist} />
-	</SidebarPersister>
+	</GameSidebarPersister>
 </div>
 
 <div class="md:sl-hidden">
@@ -103,6 +106,10 @@ const mobileSublist = sidebar.map((entry, idx) =>
 			font-size: 0.68rem;
 			font-weight: 700;
 			color: var(--arc-accent);
+		}
+
+		:global(:root[data-theme='light']) .sidebar-year-pill {
+			color: color-mix(in srgb, var(--arc-accent) 50%, #000);
 		}
 
 		.sidebar-game-title {

@@ -11,4 +11,9 @@ services:
       - .:/workspace
     ports:
       - "4321:4321"
-    command: sh -c "if [ ! -d node_modules ]; then npm install; fi && if [ ! -f dist/pagefind/pagefind.js ]; then npm run build; fi && npm run preview"
+    # Rebuild when dist/ is missing or was built for the GitHub Pages subpath
+    # (ASTRO_BASE=/trails-script-astro), which would be broken when served at /.
+    command: >-
+      sh -c "if [ ! -d node_modules ]; then npm ci; fi &&
+      if [ ! -f dist/pagefind/pagefind.js ] || grep -q /trails-script-astro/_astro/ dist/index.html; then npm run build; fi &&
+      npm run preview"

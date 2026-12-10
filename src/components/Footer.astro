@@ -94,11 +94,14 @@ const isRtl = dir === 'rtl';
 </button>
 
 <script>
+	import { followMainFrameInert } from '../utils/follow-inert';
+
 	const topBtn = document.getElementById('back-to-top');
 	if (topBtn) {
 		if (topBtn.parentElement !== document.body) {
 			document.body.appendChild(topBtn);
 		}
+		followMainFrameInert(topBtn);
 		const updateVisibility = () => {
 			topBtn.classList.toggle('is-visible', window.scrollY > 300);
 		};

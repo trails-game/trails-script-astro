@@ -4,6 +4,11 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      full_upload:
+        description: Re-upload every file to OSS, even unchanged ones
+        type: boolean
+        default: false
 
 concurrency:
   group: deploy-${{ github.ref }}
@@ -12,14 +17,15 @@ concurrency:
 jobs:
   deploy-gh-pages:
     runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
           cache: 'npm'
@@ -34,10 +40,12 @@ jobs:
         env:
           ASTRO_SITE: https://trails-game.github.io
           ASTRO_BASE: /trails-script-astro
+          # Mirror only: canonical URLs point at the main site and pages are marked noindex.
+          ASTRO_CANONICAL_SITE: https://book.trails-game.com
         run: npm run build
 
       - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v4
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./dist
@@ -48,11 +56,11 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
           cache: 'npm'
@@ -66,28 +74,37 @@ jobs:
       - name: Build Astro Starlight site for Aliyun OSS
         run: npm run build
 
-      - name: Precompress assets with Brotli for .htaccess
-        run: |
-          command -v brotli >/dev/null 2>&1 || (sudo apt-get update && sudo apt-get install -y brotli)
-          find dist -type f \( -name "*.js" -o -name "*.css" -o -name "*.json" \) -exec brotli -q 9 -k {} +
-
-      - name: Install ossutil v2
-        run: |
-          curl -fsSL "https://gosspublic.alicdn.com/ossutil/v2/2.4.1/ossutil-2.4.1-linux-amd64.zip" -o /tmp/ossutil.zip
-          unzip -q /tmp/ossutil.zip -d /tmp/ossutil-bin
-          sudo install -m 0755 /tmp/ossutil-bin/ossutil-2.4.1-linux-amd64/ossutil /usr/local/bin/ossutil
-          ossutil version
-
-      - name: Sync artifacts to OSS
+      - name: Install rclone
         env:
-          AK_ID: ${{ secrets.ACCESS_ID }}
-          AK_SECRET: ${{ secrets.ACCESS_KEY_SECRET }}
-          TARGET_BUCKET: ${{ secrets.BUCKET }}
+          RCLONE_VERSION: v1.76.1
+          RCLONE_SHA256: 76e009a1d5d9325eeec3f9e0f6140c48f7b06a8cc66cec4d8ce8f1024ffa6c31
         run: |
-          (umask 077 && printf '[default]\naccessKeyID=%s\naccessKeySecret=%s\nregion=cn-hangzhou\nendpoint=oss-cn-hangzhou.aliyuncs.com\n' "$AK_ID" "$AK_SECRET" > ~/.ossutilconfig)
-          TARGET_BUCKET="$(printf '%s' "$TARGET_BUCKET" | tr -d '[:space:]')"
-          case "$TARGET_BUCKET" in
-            oss://*) TARGET="$TARGET_BUCKET" ;;
-            *) TARGET="oss://${TARGET_BUCKET#/}" ;;
-          esac
-          ossutil sync dist/ "$TARGET" --checksum --delete --job 10 -f
+          curl -fsSL "https://downloads.rclone.org/${RCLONE_VERSION}/rclone-${RCLONE_VERSION}-linux-amd64.zip" -o /tmp/rclone.zip
+          echo "${RCLONE_SHA256}  /tmp/rclone.zip" | sha256sum -c -
+          unzip -q /tmp/rclone.zip -d /tmp/rclone-bin
+          sudo install -m 0755 "/tmp/rclone-bin/rclone-${RCLONE_VERSION}-linux-amd64/rclone" /usr/local/bin/rclone
+          rclone version
+
+      - name: Upload to OSS
+        env:
+          # rclone remote "oss", configured entirely through environment variables.
+          RCLONE_CONFIG_OSS_TYPE: s3
+          RCLONE_CONFIG_OSS_PROVIDER: Alibaba
+          RCLONE_CONFIG_OSS_ENDPOINT: oss-cn-hangzhou.aliyuncs.com
+          RCLONE_CONFIG_OSS_ACCESS_KEY_ID: ${{ secrets.ACCESS_ID }}
+          RCLONE_CONFIG_OSS_SECRET_ACCESS_KEY: ${{ secrets.ACCESS_KEY_SECRET }}
+          RCLONE_CONFIG_OSS_NO_CHECK_BUCKET: 'true'
+          TARGET_BUCKET: ${{ secrets.BUCKET }}
+          FULL_UPLOAD: ${{ github.event_name == 'workflow_dispatch' && inputs.full_upload }}
+          # Cache-Control is stored on each object; OSS and the CDN send it to browsers.
+          CACHE_IMMUTABLE: public, max-age=31536000, immutable
+          CACHE_MEDIA: public, max-age=604800
+          CACHE_REVALIDATE: no-cache
+          ASTRO_BUNDLE_RETENTION: 30d
+        run: |
+          # BUCKET may be "name", "name/prefix" or "oss://name[/prefix]".
+          BUCKET_PATH="$(printf '%s' "$TARGET_BUCKET" | tr -d '[:space:]')"
+          BUCKET_PATH="${BUCKET_PATH#oss://}"
+          BUCKET_PATH="${BUCKET_PATH#/}"
+          BUCKET_PATH="${BUCKET_PATH%/}"
+          REMOTE="oss:${BUCKET_PATH}" sh scripts/deploy-oss.sh

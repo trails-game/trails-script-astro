@@ -82,4 +82,6 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e NPM_CONFIG_CACHE=/tmp
 ## 自动化构建与部署
 
 - Pull Request 到 `main` 分支：触发 `.github/workflows/ci-pr.yaml`，运行 `npm ci`、`npm run check` 与 `npm run build`。
-- 推送到 `main` 分支：触发 `.github/workflows/ci.yaml`，并行执行构建与双端部署——分别发布子路径构建至 GitHub Pages，以及根路径构建（含 `.br` 预压缩）同步至阿里云 OSS（需在仓库 Secrets 中配置 `ACCESS_ID`、`ACCESS_KEY_SECRET` 与 `BUCKET`）。
+- 推送到 `main` 分支：触发 `.github/workflows/ci.yaml`，并行执行构建与双端部署（需在仓库 Secrets 中配置 `ACCESS_ID`、`ACCESS_KEY_SECRET` 与 `BUCKET`）：
+  - **阿里云 OSS（主站 `book.trails-game.com`）**：由 `scripts/deploy-oss.sh` 通过 rclone 上传，按文件 MD5 比对，只上传有变化的文件。上传顺序为「`_astro` 资源 → 图片与音乐 → 其他文件 → HTML」，避免页面先于资源上线；缓存策略通过对象元数据 `Cache-Control` 设置（`_astro/*` 缓存一年，图片与音乐缓存 7 天，HTML 与搜索索引每次重新验证）。随后删除构建中已不存在的文件，并清理当前构建未使用且超过 30 天的旧 `_astro` 文件。修改缓存策略后，下一次部署会自动重新上传全部文件；也可在 Actions 页面手动运行工作流并勾选 `full_upload` 强制全量上传。
+  - **GitHub Pages（镜像站）**：以子路径构建发布，页面的 canonical 指向主站并标记 `noindex`，避免与主站重复收录。

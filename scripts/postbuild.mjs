@@ -10,7 +10,7 @@ if (!existsSync(distDir)) {
 	process.exit(1);
 }
 
-for (const name of ['.htaccess', 'googlee6574b95bbae1639.html', 'robots.txt']) {
+for (const name of ['googlee6574b95bbae1639.html', 'robots.txt']) {
 	const src = resolve(publicDir, name);
 	const dst = resolve(distDir, name);
 	if (!existsSync(src)) {
@@ -35,4 +35,4 @@ if (!existsSync(pagefindJs)) {
 	process.exit(1);
 }
 
-console.log('postbuild: verified .htaccess, Google verification, robots.txt, sitemap.xml, and pagefind index.');
+console.log('postbuild: verified Google verification, robots.txt, sitemap.xml, and pagefind index.');
