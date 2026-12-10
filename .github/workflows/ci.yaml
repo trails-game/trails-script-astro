@@ -76,13 +76,13 @@ jobs:
 
       - name: Install rclone
         env:
-          RCLONE_VERSION: v1.76.1
-          RCLONE_SHA256: 76e009a1d5d9325eeec3f9e0f6140c48f7b06a8cc66cec4d8ce8f1024ffa6c31
+          DOWNLOAD_VERSION: v1.76.1
+          DOWNLOAD_SHA256: 76e009a1d5d9325eeec3f9e0f6140c48f7b06a8cc66cec4d8ce8f1024ffa6c31
         run: |
-          curl -fsSL "https://downloads.rclone.org/${RCLONE_VERSION}/rclone-${RCLONE_VERSION}-linux-amd64.zip" -o /tmp/rclone.zip
-          echo "${RCLONE_SHA256}  /tmp/rclone.zip" | sha256sum -c -
+          curl -fsSL "https://downloads.rclone.org/${DOWNLOAD_VERSION}/rclone-${DOWNLOAD_VERSION}-linux-amd64.zip" -o /tmp/rclone.zip
+          echo "${DOWNLOAD_SHA256}  /tmp/rclone.zip" | sha256sum -c -
           unzip -q /tmp/rclone.zip -d /tmp/rclone-bin
-          sudo install -m 0755 "/tmp/rclone-bin/rclone-${RCLONE_VERSION}-linux-amd64/rclone" /usr/local/bin/rclone
+          sudo install -m 0755 "/tmp/rclone-bin/rclone-${DOWNLOAD_VERSION}-linux-amd64/rclone" /usr/local/bin/rclone
           rclone version
 
       - name: Upload to OSS
