@@ -1,0 +1,1 @@
+function e(e,t){let n=document.querySelector(`.main-frame`);if(!n)return;let r=()=>{let r=n.hasAttribute(`inert`);e.toggleAttribute(`inert`,r),r&&t?.()};r(),new MutationObserver(r).observe(n,{attributes:!0,attributeFilter:[`inert`]})}export{e as t};
