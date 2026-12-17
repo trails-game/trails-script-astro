@@ -314,6 +314,42 @@
           {
             "label": "闪之轨迹Ⅳ - 剧情简介",
             "slug": "sen4/summary"
+          },
+          {
+            "label": "序幕 「变化的世界～来自黑暗深渊～」",
+            "slug": "sen4/chapter-0"
+          },
+          {
+            "label": "第Ⅰ部 「Ⅶ班的考验」",
+            "slug": "sen4/chapter-1"
+          },
+          {
+            "label": "断章 「剑断之后──」",
+            "slug": "sen4/intermission"
+          },
+          {
+            "label": "第Ⅱ部 「宿命的繁星」",
+            "slug": "sen4/chapter-2"
+          },
+          {
+            "label": "第Ⅲ部 「狮子时刻～闪光的行踪～」",
+            "slug": "sen4/chapter-3"
+          },
+          {
+            "label": "前日谭 「至少对这个夜晚发誓」",
+            "slug": "sen4/eventide"
+          },
+          {
+            "label": "最终幕 「花逝于火焰彼方」",
+            "slug": "sen4/finale"
+          },
+          {
+            "label": "大团圆 「迈向未来。」",
+            "slug": "sen4/true-ending"
+          },
+          {
+            "label": "全羁绊事件",
+            "slug": "sen4/bond-events"
           }
         ]
       }
@@ -331,8 +367,32 @@
             "slug": "sen3/summary"
           },
           {
-            "label": "序章 ｢春日再临｣",
+            "label": "序章 「春日再临」",
             "slug": "sen3/chapter-0"
+          },
+          {
+            "label": "第一章 「重逢～白亚旧都～」",
+            "slug": "sen3/chapter-1"
+          },
+          {
+            "label": "第二章 「矛盾交织的克洛斯贝尔」",
+            "slug": "sen3/chapter-2"
+          },
+          {
+            "label": "第三章 「钢之鼓动～海都缭乱～」",
+            "slug": "sen3/chapter-3"
+          },
+          {
+            "label": "第四章 「光辉灿烂的海姆达尔」",
+            "slug": "sen3/chapter-4"
+          },
+          {
+            "label": "终章 「钟为谁鸣」",
+            "slug": "sen3/chapter-5"
+          },
+          {
+            "label": "全羁绊事件",
+            "slug": "sen3/bond-events"
           }
         ]
       }

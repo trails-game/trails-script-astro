@@ -185,11 +185,12 @@ const RAW_GAMES: Record<string, GameMeta> = {
 		year: 'S.1206',
 		arcId: 'erebonia',
 		summaryDone: true,
-		scriptDone: false,
+		scriptDone: true,
 		tagline: '灰色骑士黎恩就任托尔兹第Ⅱ分校教官，率领新《Ⅶ班》迎向帝国巨变前夜。',
 		quickLinks: [
 			{ label: '剧情简介', href: '/sen3/summary/' },
 			{ label: '序章「春日再临」', href: '/sen3/chapter-0/' },
+			{ label: '全羁绊事件', href: '/sen3/bond-events/' },
 		],
 	},
 	sen4: {
@@ -199,9 +200,13 @@ const RAW_GAMES: Record<string, GameMeta> = {
 		year: 'S.1206',
 		arcId: 'erebonia',
 		summaryDone: true,
-		scriptDone: false,
+		scriptDone: true,
 		tagline: '《巨硕黄昏》降临全大陆，利贝尔、克洛斯贝尔与帝国英雄跨越国境集结。',
-		quickLinks: [{ label: '剧情简介', href: '/sen4/summary/' }],
+		quickLinks: [
+			{ label: '剧情简介', href: '/sen4/summary/' },
+			{ label: '序幕「变化的世界～来自黑暗深渊～」', href: '/sen4/chapter-0/' },
+			{ label: '全羁绊事件', href: '/sen4/bond-events/' },
+		],
 	},
 	hajimari: {
 		prefix: 'hajimari',
