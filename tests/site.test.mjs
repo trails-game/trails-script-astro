@@ -106,3 +106,21 @@ test('HomePortal search trigger stops event propagation so Starlight search moda
 		'searchTrigger click listener must call stopPropagation() before clicking Starlight search button'
 	);
 });
+
+test('LastUpdated dates are rendered at the top of pages instead of the footer', () => {
+	const footerSrc = fs.readFileSync(path.join(ROOT, 'src/components/Footer.astro'), 'utf8');
+	const pageTitleSrc = fs.readFileSync(path.join(ROOT, 'src/components/PageTitle.astro'), 'utf8');
+	const homePortalSrc = fs.readFileSync(path.join(ROOT, 'src/components/HomePortal.astro'), 'utf8');
+
+	assert.doesNotMatch(footerSrc, /LastUpdated/, 'Footer.astro must not render LastUpdated');
+	assert.match(pageTitleSrc, /<LastUpdated\s*\/>/, 'PageTitle.astro must render LastUpdated');
+	assert.match(
+		pageTitleSrc,
+		/\{isHome\s*\?\s*null\s*:/,
+		'PageTitle.astro must continue returning null for isHome so empty panel hiding works'
+	);
+
+	const heroMatch = homePortalSrc.match(/<section class="orbal-hero">[\s\S]*?<\/section>/);
+	assert.ok(heroMatch, 'HomePortal.astro must contain .orbal-hero section');
+	assert.match(heroMatch[0], /<LastUpdated\s*\/>/, 'HomePortal.astro must render LastUpdated inside .orbal-hero');
+});

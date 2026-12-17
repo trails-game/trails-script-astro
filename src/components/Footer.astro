@@ -1,12 +1,11 @@
 ---
 import EditLink from 'virtual:starlight/components/EditLink';
-import LastUpdated from 'virtual:starlight/components/LastUpdated';
 import { Icon } from '@astrojs/starlight/components';
 import config from 'virtual:starlight/user-config';
 import navigation from '../data/navigation.json';
 import { stripBase } from '../utils/paths';
 
-const { dir, pagination } = Astro.locals.starlightRoute;
+const { dir, editUrl, pagination } = Astro.locals.starlightRoute;
 const pathname = stripBase(Astro.url.pathname);
 const activePrefix =
 	navigation.sections.find((s) => pathname.startsWith(`/${s.prefix}/`))?.prefix ?? null;
@@ -20,10 +19,11 @@ const isRtl = dir === 'rtl';
 ---
 
 <footer class="sl-flex">
-	<div class="meta sl-flex">
-		<EditLink />
-		<LastUpdated />
-	</div>
+	{editUrl && (
+		<div class="meta sl-flex">
+			<EditLink />
+		</div>
+	)}
 
 	{(prev || next) && (
 		<div class="pagination-links print:hidden" dir={dir}>
@@ -148,12 +148,12 @@ const isRtl = dir === 'rtl';
 		footer {
 			flex-direction: column;
 			gap: 1.5rem;
+			margin-top: 3rem;
 		}
 		.meta {
 			gap: 0.75rem 3rem;
 			justify-content: space-between;
 			flex-wrap: wrap;
-			margin-top: 3rem;
 			font-size: var(--sl-text-sm);
 			color: var(--sl-color-gray-3);
 		}
