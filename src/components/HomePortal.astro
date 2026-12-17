@@ -259,7 +259,8 @@ const latestGameHref =
 
 <script>
 	const searchTrigger = document.querySelector<HTMLButtonElement>('[data-trigger-search]');
-	searchTrigger?.addEventListener('click', () => {
+	searchTrigger?.addEventListener('click', (e) => {
+		e.stopPropagation();
 		const starlightSearchBtn = document.querySelector<HTMLButtonElement>(
 			'site-search button[data-open-modal], button[data-open-modal]'
 		);
