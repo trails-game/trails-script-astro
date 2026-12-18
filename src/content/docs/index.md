@@ -28,3 +28,4 @@ tableOfContents: false
 | 创之轨迹     |    已完成 :heavy_check_mark:   |    已完成 :heavy_check_mark:   |
 | 黎之轨迹     |    已完成 :heavy_check_mark:   |    已完成 :heavy_check_mark:   |
 | 黎之轨迹II   |    已完成 :heavy_check_mark:   |    已完成 :heavy_check_mark:   |
+| 界之轨迹     |    已完成 :heavy_check_mark:   |    已完成 :heavy_check_mark:   |
