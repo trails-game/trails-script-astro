@@ -17,60 +17,7 @@ const isSummary = normPath === '/summary' || normPath.endsWith('/summary');
 )}
 
 <script>
-	function extractTrackName(audio: HTMLAudioElement): string {
-		const source = audio.querySelector('source');
-		const rawSrc = source?.getAttribute('src') || audio.getAttribute('src') || '';
-		if (!rawSrc) return '游戏原声 BGM';
-		const filename = rawSrc.split('/').pop()?.split('?')[0] || rawSrc;
-		let decoded = filename;
-		try {
-			decoded = decodeURIComponent(filename);
-		} catch {
-			// keep original if malformed URI
-		}
-		return decoded
-			.replace(/\.mp3$/i, '')
-			.replace(/^\d+_\d+_/, '')
-			.replace(/-/g, ' ')
-			.trim();
-	}
-
-	function enhanceAudioPlayers() {
-		const audios = Array.from(document.querySelectorAll<HTMLAudioElement>('audio'));
-		for (const audio of audios) {
-			if (audio.closest('.orbal-audio-card')) continue;
-			const trackTitle = extractTrackName(audio);
-
-			const card = document.createElement('div');
-			card.className = 'orbal-audio-card not-content';
-
-			const header = document.createElement('div');
-			header.className = 'orbal-audio-head';
-			header.innerHTML = `
-				<span class="orbal-disc" aria-hidden="true"></span>
-				<span class="orbal-audio-meta">
-					<span class="orbal-audio-label">导力留声机 · BGM</span>
-					<span class="orbal-audio-title"></span>
-				</span>
-				<span class="orbal-eq" aria-hidden="true">
-					<i></i><i></i><i></i><i></i>
-				</span>
-			`;
-			const titleEl = header.querySelector('.orbal-audio-title');
-			if (titleEl) titleEl.textContent = trackTitle;
-
-			audio.parentNode?.insertBefore(card, audio);
-			card.appendChild(header);
-			card.appendChild(audio);
-
-			const syncState = () => {
-				card.classList.toggle('is-playing', !audio.paused && !audio.ended);
-			};
-			audio.addEventListener('play', syncState);
-			audio.addEventListener('pause', syncState);
-			audio.addEventListener('ended', syncState);
-		}
-	}
+	import { enhanceAudioPlayers } from '../utils/orbal-audio';
 
 	function speakerHue(name: string): number {
 		const clean = name.replace(/^[【（(]|[】）)]$/g, '');
