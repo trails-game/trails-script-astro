@@ -253,6 +253,21 @@ const RAW_GAMES: Record<string, GameMeta> = {
 			{ label: '连结事件', href: '/kuro2/bond-events/' },
 		],
 	},
+	kai: {
+		prefix: 'kai',
+		title: '界之轨迹',
+		subtitle: 'Trails beyond the Horizon',
+		year: 'S.1209',
+		arcId: 'calvard',
+		summaryDone: true,
+		scriptDone: true,
+		tagline: '《摘星者计划》揭开塞姆利亚天穹之秘，范恩、黎恩与凯文三线交汇于终焉与创始的边界。',
+		quickLinks: [
+			{ label: '剧情简介', href: '/kai/summary/' },
+			{ label: '序幕「邂逅～交错的意志～」', href: '/kai/chapter-0/' },
+			{ label: '连结事件', href: '/kai/bond-events/' },
+		],
+	},
 };
 
 export const GAMES: Record<string, GameMeta> = Object.fromEntries(
