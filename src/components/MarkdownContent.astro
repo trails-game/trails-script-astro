@@ -51,8 +51,8 @@ const isSummary = normPath === '/summary' || normPath.endsWith('/summary');
 	function enhanceLine(line: string): { html: string; changed: boolean } {
 		if (!line.trim()) return { html: line, changed: false };
 
-		// 1. Scene / Time / Chapter Title banner
-		if (/^\s*(?:<strong>)?\s*(?:【(?:场景|剧情时间|时间|章节标题)】|——)/.test(line)) {
+		// 1. Scene / Time / Chapter Title / Mini-scene / Objective banner
+		if (/^\s*(?:<strong>)?\s*(?:【(?:场景|剧情时间|时间|章节标题|小剧情|主线|主线对话|地名介绍|拍照|黑色史书)】|——)/.test(line)) {
 			return {
 				html: `<span class="script-scene-line">${formatGlossesOutsideTags(line)}</span>`,
 				changed: true,
