@@ -7,6 +7,109 @@
   ],
   "sections": [
     {
+      "label": "界之轨迹",
+      "prefix": "kai",
+      "href": "/kai/summary/",
+      "sidebar": {
+        "label": "界之轨迹",
+        "collapsed": false,
+        "items": [
+          {
+            "label": "界之轨迹 - 剧情简介",
+            "slug": "kai/summary"
+          },
+          {
+            "label": "序幕 「邂逅～交错的意志～」",
+            "slug": "kai/chapter-0"
+          },
+          {
+            "label": "第Ⅰ部① 「地下万事屋重新开张・上午」",
+            "slug": "kai/chapter-1-1"
+          },
+          {
+            "label": "第Ⅰ部② 「地下万事屋重新开张・下午」",
+            "slug": "kai/chapter-1-2"
+          },
+          {
+            "label": "第Ⅰ部③ 「地下万事屋重新开张・夜间」",
+            "slug": "kai/chapter-1-3"
+          },
+          {
+            "label": "第Ⅱ部 黎恩① 「巴泽尔招聘～AF实战测试」",
+            "slug": "kai/chapter-2-rean-1"
+          },
+          {
+            "label": "第Ⅱ部 凯文① 「不适合野餐的大热天」",
+            "slug": "kai/chapter-2-kevin-1"
+          },
+          {
+            "label": "第Ⅱ部 范恩① 「愚者们的拍卖会」",
+            "slug": "kai/chapter-2-van-1"
+          },
+          {
+            "label": "幕间 「黑色庭园～开启的圣域」",
+            "slug": "kai/intermission"
+          },
+          {
+            "label": "第Ⅱ部 黎恩② 「天穹彼方之物」",
+            "slug": "kai/chapter-2-rean-2"
+          },
+          {
+            "label": "第Ⅱ部 范恩② 「另一个黎明」",
+            "slug": "kai/chapter-2-van-2"
+          },
+          {
+            "label": "第Ⅱ部 范恩③ 「心意的形式」",
+            "slug": "kai/chapter-2-van-3"
+          },
+          {
+            "label": "第Ⅲ部 凯文② 「被揭露的“原罪”」",
+            "slug": "kai/chapter-3-kevin-2"
+          },
+          {
+            "label": "第Ⅲ部 范恩④ 「安卡维尔～残渣的行踪」",
+            "slug": "kai/chapter-3-van-4"
+          },
+          {
+            "label": "第Ⅲ部 范恩⑤ 「绯红之夜～赫然恶意」",
+            "slug": "kai/chapter-3-van-5"
+          },
+          {
+            "label": "第Ⅲ部 黎恩③ 「在回天之地的尽头」",
+            "slug": "kai/chapter-3-rean-3"
+          },
+          {
+            "label": "第Ⅲ部 凯文③ 「母亲传授之歌」",
+            "slug": "kai/chapter-3-kevin-3"
+          },
+          {
+            "label": "第Ⅲ部 范恩⑥ 「遗留的“谎言”，以及——」",
+            "slug": "kai/chapter-3-van-6"
+          },
+          {
+            "label": "尾声 「终焉即为创始、创始亦为终焉」",
+            "slug": "kai/finale"
+          },
+          {
+            "label": "黑色庭园 「第一～第九领域 & 噬身之蛇频道」",
+            "slug": "kai/grim-garten"
+          },
+          {
+            "label": "全4spg与支线委托",
+            "slug": "kai/quests"
+          },
+          {
+            "label": "连结事件",
+            "slug": "kai/bond-events"
+          },
+          {
+            "label": "电影文本&全角色赏析",
+            "slug": "kai/movies"
+          }
+        ]
+      }
+    },
+    {
       "label": "黎之轨迹Ⅱ",
       "prefix": "kuro2",
       "href": "/kuro2/summary/",
